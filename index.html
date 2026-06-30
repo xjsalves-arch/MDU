@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Claro — Login</title>
+  <link rel="stylesheet" href="login.css"/>
+</head>
+<body>
+  <div class="login-wrapper">
+    <div class="login-box">
+
+      <div class="login-logo">
+        <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" width="110" height="110" aria-label="Logo Claro">
+          <defs>
+            <radialGradient id="sphereGrad" cx="42%" cy="28%" r="65%">
+              <stop offset="0%"   stop-color="#ff5c5c"/>
+              <stop offset="35%"  stop-color="#d9111a"/>
+              <stop offset="75%"  stop-color="#a00010"/>
+              <stop offset="100%" stop-color="#6b0008"/>
+            </radialGradient>
+            <radialGradient id="glossTop" cx="38%" cy="22%" r="40%">
+              <stop offset="0%"   stop-color="#ffffff" stop-opacity="0.55"/>
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+            </radialGradient>
+            <clipPath id="circleClip"><circle cx="100" cy="100" r="96"/></clipPath>
+          </defs>
+          <ellipse cx="100" cy="194" rx="68" ry="9" fill="rgba(0,0,0,0.3)"/>
+          <circle cx="100" cy="100" r="96" fill="url(#sphereGrad)"/>
+          <circle cx="100" cy="100" r="96" fill="url(#glossTop)" clip-path="url(#circleClip)"/>
+          <circle cx="100" cy="100" r="96" fill="none" stroke="#7a0008" stroke-width="1.5" opacity="0.6"/>
+          <text x="18" y="118"
+            font-family="'Arial Rounded MT Bold','Arial Black',Arial,sans-serif"
+            font-size="52" font-weight="900" fill="#ffffff" letter-spacing="-0.5">Claro</text>
+          <line x1="155" y1="72" x2="174" y2="46" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/>
+          <line x1="155" y1="78" x2="180" y2="78" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/>
+          <line x1="155" y1="84" x2="166" y2="100" stroke="#fff" stroke-width="6.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <h2 class="login-title">Baixa de Serviços MDU</h2>
+
+      <form id="loginForm">
+        <div class="input-group">
+          <label>Usuário</label>
+          <input type="text" id="username" placeholder="Digite seu usuário" autocomplete="username" required/>
+        </div>
+        <div class="input-group">
+          <label>Senha</label>
+          <input type="password" id="password" placeholder="Digite sua senha" autocomplete="current-password" required/>
+        </div>
+        <p class="error-msg" id="errorMsg"></p>
+        <button type="submit" class="btn-login">Entrar</button>
+      </form>
+
+    </div>
+  </div>
+
+  <script>
+    // Redireciona se já logado
+    if (sessionStorage.getItem('loggedUser')) window.location.href = 'index.html';
+
+    function getUsers() {
+      const def = {
+        admin:   { password: 'claro@2026', role: 'admin' },
+        tecnico: { password: 'mdu@2026',   role: 'tecnico' }
+      };
+      try { return JSON.parse(localStorage.getItem('appUsers')) || def; }
+      catch { return def; }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const username = document.getElementById('username').value.trim().toLowerCase();
+      const password = document.getElementById('password').value;
+      const errorMsg = document.getElementById('errorMsg');
+      const users    = getUsers();
+
+      if (users[username] && users[username].password === password) {
+        sessionStorage.setItem('loggedUser', username);
+        sessionStorage.setItem('userRole', users[username].role);
+        // Garante que appUsers existe no localStorage
+        if (!localStorage.getItem('appUsers')) {
+          localStorage.setItem('appUsers', JSON.stringify(users));
+        }
+        window.location.href = 'index.html';
+      } else {
+        errorMsg.textContent = 'Usuário ou senha inválidos.';
+        document.getElementById('password').value = '';
+      }
+    });
+  </script>
+</body>
+</html>
